@@ -1,3 +1,5 @@
+import 'package:empety/Kontak.dart';
+import 'package:empety/crud.dart';
 import 'package:empety/katalog.dart';
 import 'package:empety/profil.dart';
 import 'package:flutter/material.dart';
@@ -12,124 +14,227 @@ class MainApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      home: Scaffold(
-        body: Center(
-          child: Column(
-            children: [
-              const Text(
-                'Halo Guys',
-                style: TextStyle(
-                  fontSize: 30,
-                  fontWeight: FontWeight.bold,
-                  fontStyle: FontStyle.italic,
-                  decoration: TextDecoration.underline,
-                  backgroundColor: Colors.red,
-                  color: Colors.white,
-                  shadows: [
-                    Shadow(
-                      color: Colors.black,
-                      offset: Offset(2, 2),
-                      blurRadius: 4,
-                    ),
-                  ],
+      debugShowCheckedModeBanner: false,
+      title: 'Empety',
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+        scaffoldBackgroundColor: const Color(0xFFF5F6FA),
+      ),
+      home: const HomePage(),
+    );
+  }
+}
+
+class HomePage extends StatelessWidget {
+  const HomePage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return Scaffold(
+      body: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // ===== Header =====
+            Container(
+              padding: const EdgeInsets.fromLTRB(24, 64, 24, 32),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [colors.primary, colors.tertiary],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: const BorderRadius.vertical(
+                  bottom: Radius.circular(32),
                 ),
               ),
-              const SizedBox(height: 10),
-              const Text(
-                'Selamat datang di Flutter!',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w500,
-                  fontStyle: FontStyle.normal,
-                  decoration: TextDecoration.none,
-                  color: Colors.blue,
-                ),
-              ),
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
+              child: Row(
                 children: [
-                  Icon(
-                    Icons.phone_bluetooth_speaker_sharp,
-                    size: 50,
-                    color: Colors.blue,
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: Image.asset(
+                      'assets/images/upgris.png',
+                      height: 56,
+                      width: 56,
+                    ),
                   ),
-                  Text(
-                    'Hubungi Kami',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.black,
+                  const SizedBox(width: 16),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Halo Guys 👋',
+                          style: TextStyle(
+                            fontSize: 26,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'Selamat datang di Flutter!',
+                          style: TextStyle(fontSize: 16, color: Colors.white70),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
-              Container(
-                height: 100,
-                width: 200,
+            ),
+
+            // ===== Kartu sambutan =====
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
+              child: Container(
+                padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.yellow,
-                  borderRadius: BorderRadius.circular(10),
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.05),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
-                alignment: Alignment.center,
-                child: const Text(
-                  'Terima kasih telah menggunakan aplikasi kami!',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w400,
-                    color: Colors.grey,
+                child: Row(
+                  children: [
+                    Icon(Icons.favorite_rounded,
+                        color: colors.primary, size: 32),
+                    const SizedBox(width: 16),
+                    const Expanded(
+                      child: Text(
+                        'Terima kasih telah menggunakan aplikasi kami!',
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: Colors.black87,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // ===== Menu =====
+            const Padding(
+              padding: EdgeInsets.fromLTRB(24, 20, 24, 12),
+              child: Text(
+                'Menu',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+            ),
+            _MenuTile(
+              icon: Icons.person_rounded,
+              title: 'Profil',
+              subtitle: 'Lihat profil pengguna',
+              color: Colors.indigo,
+              page: const Profil(),
+            ),
+            _MenuTile(
+              icon: Icons.storefront_rounded,
+              title: 'Katalog',
+              subtitle: 'Jelajahi daftar produk',
+              color: Colors.orange,
+              page: const Katalog(),
+            ),
+            _MenuTile(
+              icon: Icons.phone_in_talk_rounded,
+              title: 'Hubungi Kami',
+              subtitle: 'Telepon, SMS, atau WhatsApp',
+              color: Colors.green,
+              page: const Telepon(),
+            ),
+            _MenuTile(
+              icon: Icons.list_alt_rounded,
+              title: 'CRUD',
+              subtitle: 'Create, Read, Update, Delete',
+              color: Colors.green,
+              page: const CRUD(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MenuTile extends StatelessWidget {
+  const _MenuTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.color,
+    required this.page,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color color;
+  final Widget page;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+      child: Material(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => page),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, color: color),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: Colors.black54,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              // SizedBox(height: 20),
-              // Image.network(
-              //   'https://picsum.photos/300/200',
-              //   height: 200,
-              //   width: 300,
-              //   fit: BoxFit.cover,
-              // ),
-              // Container(
-              //   padding: const EdgeInsets.all(20.0),
-              //     color: Colors.green,
-              //     child: Image.asset(
-              //       'aseets/images/upgris.png',
-              //       height: 200,
-              //       width: 300,
-              //     ),
-              //   ),
-
-              Container(
-                margin: const EdgeInsets.all(30.0),
-                color: Colors.green,
-                child: Image.asset(
-                  'assets/images/upgris.png',
-                  height: 50,
-                  width: 50,
-                ),
-              ),
-              Builder(
-                builder: (context) {
-                  return ElevatedButton(onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => const Profil()),
-                    );
-                  }, child: Text('Klik Saya'));
-                }
-              ),
-              SizedBox(height: 10),
-               Builder(
-                builder: (context) {
-                  return ElevatedButton(onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (context) => const Katalog()),
-                    );
-                  }, child: Text('Katalog'));
-                }
-              ),
-            ],
+                const Icon(Icons.chevron_right_rounded, color: Colors.black38),
+              ],
+            ),
           ),
         ),
       ),
